@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verizon Scout</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <style>
+        body { margin: 0; font-family: sans-serif; background: #000; color: #fff; text-align: center; }
+        #header { padding: 20px; background: #ed1c24; font-weight: bold; font-size: 1.2rem; }
+        #status { padding: 20px; color: #aaa; font-size: 0.9rem; }
+        .btn { 
+            background: #fff; color: #000; border: none; padding: 20px; 
+            width: 90%; border-radius: 12px; font-size: 1.1rem; font-weight: bold;
+            margin-top: 20px; cursor: pointer;
+        }
+        .btn:active { background: #ccc; }
+    </style>
+</head>
+<body>
+    <div id="header">VERIZON SITE SCOUT</div>
+    <div id="status">Waiting for GPS...</div>
+    <button class="btn" onclick="analyzeCurrentLocation()">ANALYZE THIS SECTOR</button>
+
+    <script>
+        let currentCoords = null;
+
+        // Automatically get GPS when app opens
+        if (navigator.geolocation) {
+            navigator.geolocation.watchPosition((position) => {
+                currentCoords = position.coords;
+                document.getElementById('status').innerHTML = 
+                    `LOCKED: ${currentCoords.latitude.toFixed(5)}, ${currentCoords.longitude.toFixed(5)}`;
+            }, (err) => {
+                document.getElementById('status').innerHTML = "Error: Enable GPS permissions.";
+            }, { enableHighAccuracy: true });
+        }
+
+        function analyzeCurrentLocation() {
+            if (!currentCoords) {
+                alert("Still acquiring GPS signal...");
+                return;
+            }
+            const query = `Analyze Verizon coverage at Lat: ${currentCoords.latitude}, Lng: ${currentCoords.longitude}. 
+                           Include FCC BDC status, 3GPP propagation models for n261/n260, 
+                           and South Florida terrain factors.`;
+            
+            // This opens Gemini with the prompt ready to go
+            window.location.href = "https://gemini.google.com/app?q=" + encodeURIComponent(query);
+        }
+    </script>
+</body>
+</html>
